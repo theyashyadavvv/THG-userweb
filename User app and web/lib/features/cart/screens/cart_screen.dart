@@ -688,13 +688,16 @@ class CheckoutButton extends StatelessWidget {
                     Get.find<CheckoutController>().updateFirstTime();
                   if(!cartController.cartList.first.item!.scheduleOrder! && availableList.contains(false)) {
                     showCustomSnackBar('one_or_more_product_unavailable'.tr);
-                  }else                      // Removed print statements for production
-                      if (Get.find<SplashController>().module != null && Get.find<SplashController>().configModel!.moduleConfig!.module!.unit!) {
-                        // Unit-based logic
+                  }else {
+                    if(Get.find<SplashController>().module == null) {
+                      int i = 0;
+                      for(i = 0; i < Get.find<SplashController>().moduleList!.length; i++){
+                        if(cartController.cartList[0].item!.moduleId == Get.find<SplashController>().moduleList![i].id){
+                          break;
+                        }
                       }
-                      if (Get.find<SplashController>().module != null && Get.find<SplashController>().configModel!.moduleConfig!.module!.vegNonVeg!) {
-                        // Veg/Non-veg logic
-                      }HomeScreen.loadData(true);
+                      Get.find<SplashController>().setModule(Get.find<SplashController>().moduleList![i]);
+                      HomeScreen.loadData(true);
                     }
                     Get.find<CouponController>().removeCouponData(false);
 

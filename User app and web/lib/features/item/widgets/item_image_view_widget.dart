@@ -6,12 +6,18 @@ import 'package:sixam_mart/helper/responsive_helper.dart';
 import 'package:sixam_mart/helper/route_helper.dart';
 import 'package:sixam_mart/util/dimensions.dart';
 import 'package:sixam_mart/common/widgets/custom_image.dart';
+import 'package:video_player/video_player.dart';
 
-class ItemImageViewWidget extends StatelessWidget {
+class ItemImageViewWidget extends StatefulWidget {
   final Item? item;
   final bool isCampaign;
-  ItemImageViewWidget({super.key, required this.item, this.isCampaign = false});
+  const ItemImageViewWidget({super.key, required this.item, this.isCampaign = false});
 
+  @override
+  State<ItemImageViewWidget> createState() => _ItemImageViewWidgetState();
+}
+
+class _ItemImageViewWidgetState extends State<ItemImageViewWidget> {
   final PageController _controller = PageController();
 
   @override
@@ -20,11 +26,15 @@ class ItemImageViewWidget extends StatelessWidget {
     List<String?> imageList = [];
     List<String?> imageListForCampaign = [];
 
-    if(isCampaign){
-      imageListForCampaign.add(item!.imageFullUrl);
+    if(widget.isCampaign){
+      imageListForCampaign.add(widget.item!.imageFullUrl);
     }else{
-      imageList.add(item!.imageFullUrl);
-      imageList.addAll(item!.imagesFullUrl!);
+      imageList.add(widget.item!.imageFullUrl);
+      imageList.addAll(widget.item!.imagesFullUrl!);
+      // Always add video as 4th slide
+      imageList.add('video'); // Placeholder to indicate video slide
+      print('🎥 DEBUG: Total images including video: ${imageList.length}');
+      print('🎥 DEBUG: Image list: $imageList');
     }
 
     return GetBuilder<ItemController>(builder: (itemController) {
@@ -32,9 +42,9 @@ class ItemImageViewWidget extends StatelessWidget {
       return Column(mainAxisSize: MainAxisSize.min, children: [
 
           InkWell(
-            onTap: isCampaign ? null : () {
-              if(!isCampaign) {
-                Navigator.of(context).pushNamed(RouteHelper.getItemImagesRoute(item!), arguments: ItemImageViewWidget(item: item));
+            onTap: widget.isCampaign ? null : () {
+              if(!widget.isCampaign) {
+                Navigator.of(context).pushNamed(RouteHelper.getItemImagesRoute(widget.item!), arguments: ItemImageViewWidget(item: widget.item));
               }
             },
             child: Stack(children: [
@@ -42,12 +52,78 @@ class ItemImageViewWidget extends StatelessWidget {
                 height: ResponsiveHelper.isDesktop(context)? 350: MediaQuery.of(context).size.width * 0.7,
                 child: PageView.builder(
                   controller: _controller,
-                  itemCount: isCampaign ? imageListForCampaign.length : imageList.length,
+                  itemCount: widget.isCampaign ? imageListForCampaign.length : imageList.length,
                   itemBuilder: (context, index) {
+                    // Check if this is the video slide
+                    bool isVideoSlide = !widget.isCampaign && index == imageList.length - 1 && imageList[index] == 'video';
+                    
+                    if (isVideoSlide) {
+                      print('🎥 DEBUG: Rendering video slide at index $index');
+                      return ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [
+                                Theme.of(context).primaryColor.withOpacity(0.8),
+                                Theme.of(context).primaryColor.withOpacity(0.6),
+                              ],
+                            ),
+                          ),
+                          child: Center(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Container(
+                                  width: 80,
+                                  height: 80,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    shape: BoxShape.circle,
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withOpacity(0.3),
+                                        blurRadius: 10,
+                                        spreadRadius: 2,
+                                      ),
+                                    ],
+                                  ),
+                                  child: Icon(
+                                    Icons.play_arrow_rounded,
+                                    color: Theme.of(context).primaryColor,
+                                    size: 50,
+                                  ),
+                                ),
+                                SizedBox(height: 16),
+                                Text(
+                                  'Product Video',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                SizedBox(height: 8),
+                                Text(
+                                  'Tap to play',
+                                  style: TextStyle(
+                                    color: Colors.white.withOpacity(0.9),
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    }
+                    
                     return ClipRRect(
                       borderRadius: BorderRadius.circular(10),
                       child: CustomImage(
-                        image: '${isCampaign ? imageListForCampaign[index] : imageList[index]}',
+                        image: '${widget.isCampaign ? imageListForCampaign[index] : imageList[index]}',
                         height: 200,
                         width: MediaQuery.of(context).size.width,
                       ),
@@ -64,7 +140,7 @@ class ItemImageViewWidget extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
-                    children: _indicators(context, itemController, isCampaign ? imageListForCampaign : imageList),
+                    children: _indicators(context, itemController, widget.isCampaign ? imageListForCampaign : imageList),
                   ),
                 ),
               ),

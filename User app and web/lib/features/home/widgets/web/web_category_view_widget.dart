@@ -78,44 +78,70 @@ class _WebCategoryViewWidgetState extends State<WebCategoryViewWidget> {
             itemCount: widget.categoryController.categoryList!.length,
             itemBuilder: (context, index) {
               return Padding(
-                padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeLarge, right: Dimensions.paddingSizeSmall, top: Dimensions.paddingSizeExtremeLarge),
+                padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeLarge, right: Dimensions.paddingSizeDefault, top: Dimensions.paddingSizeExtraLarge),
                 child: InkWell(
                   hoverColor: Colors.transparent,
                   onTap: () => Get.toNamed(RouteHelper.getCategoryItemRoute(
                     widget.categoryController.categoryList![index].id, widget.categoryController.categoryList![index].name!,
                   )),
-                  borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+                  borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
                   child: TextHover(
                     builder: (hovered) {
-                      return Container(
-                        width: 108,
-                        padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
+                      return AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        transform: Matrix4.identity()..scale(hovered ? 1.05 : 1.0),
+                        width: 140,
+                        padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
                         decoration: BoxDecoration(
-                          color: Colors.transparent,
-                          borderRadius: BorderRadius.circular(Dimensions.radiusSmall)
+                          color: Theme.of(context).cardColor,
+                          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                          boxShadow: [
+                            BoxShadow(
+                              color: hovered
+                                ? Theme.of(context).primaryColor.withOpacity(0.2)
+                                : Colors.black.withOpacity(0.08),
+                              blurRadius: hovered ? 16 : 8,
+                              offset: Offset(0, hovered ? 6 : 3),
+                              spreadRadius: hovered ? 2 : 0,
+                            ),
+                          ],
                         ),
                         child: Column(children: [
 
-                          Container(
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                              color: Theme.of(context).disabledColor.withValues(alpha: 0.3),
-                              border: Border.all(color: hovered ? Theme.of(context).primaryColor : Theme.of(context).cardColor, width: hovered ? 1 : 0),
-                            ),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                              child: CustomImage(
-                                isHovered: hovered,
-                                image: '${widget.categoryController.categoryList![index].imageFullUrl}',
-                                height: 80, width: double.infinity, fit: BoxFit.cover,
+                          Stack(
+                            children: [
+                              Container(
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [
+                                      Colors.transparent,
+                                      Colors.black.withOpacity(0.1),
+                                    ],
+                                  ),
+                                ),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                                  child: CustomImage(
+                                    isHovered: hovered,
+                                    image: '${widget.categoryController.categoryList![index].imageFullUrl}',
+                                    height: 100, width: double.infinity, fit: BoxFit.cover,
+                                  ),
+                                ),
                               ),
-                            ),
+                            ],
                           ),
                           const SizedBox(height: Dimensions.paddingSizeSmall),
 
                           Expanded(child: Text(
                             widget.categoryController.categoryList![index].name!,
-                            style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).textTheme.bodyMedium!.color),
+                            style: robotoMedium.copyWith(
+                              fontSize: Dimensions.fontSizeDefault,
+                              color: Theme.of(context).textTheme.bodyMedium!.color,
+                              fontWeight: hovered ? FontWeight.w600 : FontWeight.w500,
+                            ),
                             maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center,
                           )),
                         ]),

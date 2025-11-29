@@ -35,18 +35,30 @@ class ItemCard extends StatelessWidget {
     return OnHover(
       isItem: true,
       child: Stack(children: [
-        Container(
-          width: 200,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
-            color: Theme.of(context).cardColor,
-          ),
-          child: CustomInkWell(
-            onTap: () => Get.find<ItemController>().navigateToItemPage(item, context),
-            radius: Dimensions.radiusLarge,
-            child: TextHover(
-              builder: (isHovered) {
-                return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        TextHover(
+          builder: (isHovered) {
+            return AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              transform: Matrix4.identity()..scale(isHovered ? 1.03 : 1.0),
+              width: 200,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
+                color: Theme.of(context).cardColor,
+                boxShadow: [
+                  BoxShadow(
+                    color: isHovered
+                      ? Theme.of(context).primaryColor.withOpacity(0.15)
+                      : Colors.black.withOpacity(0.08),
+                    blurRadius: isHovered ? 12 : 6,
+                    offset: Offset(0, isHovered ? 4 : 2),
+                    spreadRadius: isHovered ? 1 : 0,
+                  ),
+                ],
+              ),
+              child: CustomInkWell(
+                onTap: () => Get.find<ItemController>().navigateToItemPage(item, context),
+                radius: Dimensions.radiusLarge,
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Expanded(
                     flex: 5,
                     child: Stack(children: [
@@ -135,24 +147,24 @@ class ItemCard extends StatelessWidget {
                                 style: robotoBold, maxLines: 1, overflow: TextOverflow.ellipsis,
                               ),
                             ) : item.ratingCount! > 0 ? Row(mainAxisAlignment: isPopularItem ? MainAxisAlignment.center : MainAxisAlignment.start, children: [
-                              Icon(Icons.star, size: 14, color: Theme.of(context).primaryColor),
+                              Icon(Icons.star, size: 16, color: const Color(0xFFFF9900)),
+                              const SizedBox(width: 2),
+
+                              Text(item.avgRating!.toStringAsFixed(1), style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: const Color(0xFF232F3E))),
                               const SizedBox(width: Dimensions.paddingSizeExtraSmall),
 
-                              Text(item.avgRating!.toStringAsFixed(1), style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall)),
-                              const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-
-                              Text("(${item.ratingCount})", style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).disabledColor)),
+                              Text("(${item.ratingCount})", style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: const Color(0xFF565959))),
                             ]) : const SizedBox(),
 
                             // showUnitOrRattings(context);
                             (isFood || isShop) ? item.ratingCount! > 0 ? Row(mainAxisAlignment: isPopularItem ? MainAxisAlignment.center : MainAxisAlignment.start, children: [
-                              Icon(Icons.star, size: 14, color: Theme.of(context).primaryColor),
+                              Icon(Icons.star, size: 16, color: const Color(0xFFFF9900)),
+                              const SizedBox(width: 2),
+
+                              Text(item.avgRating!.toStringAsFixed(1), style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: const Color(0xFF232F3E))),
                               const SizedBox(width: Dimensions.paddingSizeExtraSmall),
 
-                              Text(item.avgRating!.toStringAsFixed(1), style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall)),
-                              const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-
-                              Text("(${item.ratingCount})", style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).disabledColor)),
+                              Text("(${item.ratingCount})", style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: const Color(0xFF565959))),
 
                             ]) : const SizedBox() : (Get.find<SplashController>().configModel!.moduleConfig!.module!.unit! && item.unitType != null) ? Text(
                               '(${ item.unitType ?? ''})',
@@ -202,10 +214,10 @@ class ItemCard extends StatelessWidget {
                       ]),
                     ),
                   ),
-                ]);
-              },
-            ),
-          ),
+                ]),
+              ),
+            );
+          },
         ),
       ]),
     );

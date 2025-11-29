@@ -20,13 +20,20 @@ class WebRecommendedStoreView extends StatelessWidget {
 
     return GetBuilder<StoreController>(builder: (storeController) {
       return storeController.recommendedStoreList != null ? Container(
-        margin: const EdgeInsets.only(top: Dimensions.paddingSizeDefault),
-        width: Get.width, height: 302,
-        padding: const EdgeInsets.all(11),
+        margin: EdgeInsets.zero,
+        width: Get.width, height: 480,
+        padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
         decoration: BoxDecoration(
-          color: Theme.of(context).primaryColor.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-          border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha: 0.3), width: 2),
+          color: Theme.of(context).cardColor,
+          borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.08),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
+          border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha: 0.2), width: 1),
         ),
         child: Column(children: [
           Text(isFood ? 'recommended_restaurants'.tr : 'recommended_stores'.tr, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge)),
@@ -96,12 +103,12 @@ class WebRecommendedStoreShimmerView extends StatelessWidget {
       duration: const Duration(seconds: 2),
       enabled: true,
       child: Container(
-        margin: const EdgeInsets.only(top: Dimensions.paddingSizeDefault),
+        margin: EdgeInsets.zero,
         padding:  const EdgeInsets.all(Dimensions.paddingSizeSmall),
-        width: Get.width, height: 302,
+        width: Get.width, height: 480,
         decoration: BoxDecoration(
           color: Theme.of(context).shadowColor,
-          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+          borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
         ),
         child: Column(children: [
           Container(

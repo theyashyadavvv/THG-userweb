@@ -41,7 +41,8 @@ import 'package:sixam_mart/common/widgets/paginated_list_view.dart';
 import 'package:sixam_mart/features/dashboard/widgets/address_bottom_sheet_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:video_player/video_player.dart';
+import 'package:sixam_mart/common/widgets/web_menu_bar.dart';
+
 
 class WebNewHomeScreen extends StatefulWidget {
   final ScrollController scrollController;
@@ -55,8 +56,6 @@ class _WebNewHomeScreenState extends State<WebNewHomeScreen> {
 
   late bool _isLogin;
   bool active = false;
-  late VideoPlayerController _videoController;
-  bool _isVideoInitialized = false;
 
   @override
   void initState() {
@@ -68,20 +67,10 @@ class _WebNewHomeScreenState extends State<WebNewHomeScreen> {
       suggestAddressBottomSheet();
     }
 
-    _videoController = VideoPlayerController.asset('assets/video/background_video.mp4')
-      ..initialize().then((_) {
-        setState(() {
-          _isVideoInitialized = true;
-        });
-        _videoController.setLooping(true);
-        _videoController.play();
-        _videoController.setVolume(0); // Mute video
-      });
   }
 
   @override
   void dispose() {
-    _videoController.dispose();
     super.dispose();
   }
 
@@ -105,30 +94,9 @@ class _WebNewHomeScreenState extends State<WebNewHomeScreen> {
 
     return Stack(clipBehavior: Clip.none, children: [
 
-      // Video Background
-      if (_isVideoInitialized)
-        SizedBox.expand(
-          child: FittedBox(
-            fit: BoxFit.cover,
-            child: SizedBox(
-              width: _videoController.value.size.width,
-              height: _videoController.value.size.height,
-              child: VideoPlayer(_videoController),
-            ),
-          ),
-        ),
-      
-      // Dark Overlay for readability
-      Container(color: Colors.black.withValues(alpha: 0.6)),
-
-      SizedBox(height: context.height),
-
-      Theme(
-        data: Theme.of(context).copyWith(
-          brightness: Brightness.dark,
-          textTheme: Theme.of(context).textTheme.apply(bodyColor: Colors.white, displayColor: Colors.white),
-          iconTheme: const IconThemeData(color: Colors.white),
-        ),
+      // Main scrollable content with padding for fixed menu bar
+      Padding(
+        padding: const EdgeInsets.only(top: 100), // Space for fixed menu bar
         child: CustomScrollView(
           controller: widget.scrollController,
           physics: const AlwaysScrollableScrollPhysics(),
@@ -137,7 +105,9 @@ class _WebNewHomeScreenState extends State<WebNewHomeScreen> {
               child: Center(
                 child: SizedBox(width: Dimensions.webMaxWidth, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
   
-                  Row(crossAxisAlignment : CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.start, children: [
+                  Row(crossAxisAlignment : CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+                    const SizedBox(width: Dimensions.paddingSizeDefault),
+                    
                     Expanded(
                       flex: 3,
                       child: GetBuilder<BannerController>(builder: (bannerController) {
@@ -145,6 +115,7 @@ class _WebNewHomeScreenState extends State<WebNewHomeScreen> {
                             : bannerController.bannerImageList!.isEmpty ? const SizedBox() : const WebNewBannerViewWidget(isFeatured: false);
                       }),
                     ),
+                    
                     const SizedBox(width: Dimensions.paddingSizeDefault),
   
                     GetBuilder<StoreController>(builder: (storeController) {
@@ -156,7 +127,11 @@ class _WebNewHomeScreenState extends State<WebNewHomeScreen> {
                         );
                       });
                     }),
+                    
+                    const SizedBox(width: Dimensions.paddingSizeDefault),
                   ]),
+  
+                  const SizedBox(height: Dimensions.paddingSizeLarge),
   
                   GetBuilder<CategoryController>(builder: (categoryController) {
                     return categoryController.categoryList == null ? WebCategoryViewWidget(categoryController: categoryController)
@@ -254,6 +229,14 @@ class _WebNewHomeScreenState extends State<WebNewHomeScreen> {
   
           ],
         ),
+      ),
+
+      // Fixed Navigation Bar at top (Amazon-style)
+      Positioned(
+        top: 0,
+        left: 0,
+        right: 0,
+        child: const WebMenuBar(),
       ),
 
       const Positioned(right: 0, top: 0, bottom: 0, child: Center(child: ModuleWidget())),

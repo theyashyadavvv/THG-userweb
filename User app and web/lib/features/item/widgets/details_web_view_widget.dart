@@ -19,6 +19,8 @@ import 'package:sixam_mart/common/widgets/footer_view.dart';
 import 'package:sixam_mart/features/checkout/screens/checkout_screen.dart';
 import 'package:sixam_mart/features/item/screens/item_details_screen.dart';
 import 'package:sixam_mart/features/item/widgets/item_title_view_widget.dart';
+import 'package:video_player/video_player.dart';
+import 'package:chewie/chewie.dart';
 
 class DetailsWebViewWidget extends StatelessWidget {
   final CartModel? cartModel;
@@ -35,6 +37,9 @@ class DetailsWebViewWidget extends StatelessWidget {
       if(itemController.item!.imagesFullUrl != null) {
         imageList.addAll(itemController.item!.imagesFullUrl!);
       }
+      // Add video as 4th slide
+      imageList.add('video');
+      print('🎥 WEB DEBUG: Total images: ${imageList.length}');
 
       return SingleChildScrollView(child: FooterView(
         child: ConstrainedBox(
@@ -52,13 +57,68 @@ class DetailsWebViewWidget extends StatelessWidget {
 
                         Stack(
                           children: [
-                            SizedBox(
-                              height: Get.size.height * 0.5,
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(Dimensions.radiusMedium),
-                                child: CustomImage(
-                                  fit: BoxFit.cover, height: Get.size.height * 0.5, width: double.infinity,
-                                  image: '${imageList[itemController.productSelect]}',
+                            InkWell(
+                              onTap: imageList[itemController.productSelect] == 'video' ? () {
+                                // Show video player dialog
+                                _showVideoDialog(context);
+                              } : null,
+                              child: SizedBox(
+                                height: Get.size.height * 0.5,
+                                child: imageList[itemController.productSelect] == 'video' ? Container(
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topLeft,
+                                      end: Alignment.bottomRight,
+                                      colors: [
+                                        Theme.of(context).primaryColor.withOpacity(0.8),
+                                        Theme.of(context).primaryColor.withOpacity(0.6),
+                                      ],
+                                    ),
+                                    borderRadius: BorderRadius.circular(Dimensions.radiusMedium),
+                                  ),
+                                  child: Center(
+                                    child: Column(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Container(
+                                          width: 100,
+                                          height: 100,
+                                          decoration: BoxDecoration(
+                                            color: Colors.white,
+                                            shape: BoxShape.circle,
+                                          ),
+                                          child: Icon(
+                                            Icons.play_arrow_rounded,
+                                            color: Theme.of(context).primaryColor,
+                                            size: 60,
+                                          ),
+                                        ),
+                                        SizedBox(height: 20),
+                                        Text(
+                                          'Product Video',
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 24,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                        SizedBox(height: 10),
+                                        Text(
+                                          'Click to play',
+                                          style: TextStyle(
+                                            color: Colors.white.withOpacity(0.8),
+                                            fontSize: 14,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ) : ClipRRect(
+                                  borderRadius: BorderRadius.circular(Dimensions.radiusMedium),
+                                  child: CustomImage(
+                                    fit: BoxFit.cover, height: Get.size.height * 0.5, width: double.infinity,
+                                    image: '${imageList[itemController.productSelect]}',
+                                  ),
                                 ),
                               ),
                             ),
@@ -87,6 +147,8 @@ class DetailsWebViewWidget extends StatelessWidget {
                           itemCount: imageList.length,
                           scrollDirection: Axis.horizontal,
                           itemBuilder: (context,index){
+                            bool isVideoThumb = imageList[index] == 'video';
+                            
                             return Padding(
                               padding: const EdgeInsets.only(right: Dimensions.paddingSizeSmall),
                               child: InkWell(
@@ -99,7 +161,18 @@ class DetailsWebViewWidget extends StatelessWidget {
                                     border: Border.all(color: index == itemController.productSelect ? Theme.of(context).primaryColor : Colors.transparent),
                                   ),
                                   padding: const EdgeInsets.all(2),
-                                  child: ClipRRect(
+                                  child: isVideoThumb ? Container(
+                                    decoration: BoxDecoration(
+                                      gradient: LinearGradient(
+                                        colors: [
+                                          Theme.of(context).primaryColor.withOpacity(0.8),
+                                          Theme.of(context).primaryColor.withOpacity(0.6),
+                                        ],
+                                      ),
+                                      borderRadius: BorderRadius.circular(Dimensions.radiusMedium),
+                                    ),
+                                    child: Icon(Icons.play_circle_outline, color: Colors.white, size: 30),
+                                  ) : ClipRRect(
                                     borderRadius: BorderRadius.circular(Dimensions.radiusMedium),
                                     child: CustomImage(
                                       fit: BoxFit.cover,
@@ -374,5 +447,143 @@ class DetailsWebViewWidget extends StatelessWidget {
     }
 
     return discountedPrice;
+  }
+}
+
+void _showVideoDialog(BuildContext context) {
+  showDialog(
+    context: context,
+    builder: (BuildContext context) {
+      return Dialog(
+        backgroundColor: Colors.black,
+        child: _VideoPlayerWidget(),
+      );
+    },
+  );
+}
+
+class _VideoPlayerWidget extends StatefulWidget {
+  @override
+  _VideoPlayerWidgetState createState() => _VideoPlayerWidgetState();
+}
+
+class _VideoPlayerWidgetState extends State<_VideoPlayerWidget> {
+  late VideoPlayerController _videoPlayerController;
+  ChewieController? _chewieController;
+  bool _isLoading = true;
+  String? _errorMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    _initializePlayer();
+  }
+
+  Future<void> _initializePlayer() async {
+    try {
+      // Use the asset video file
+      _videoPlayerController = VideoPlayerController.asset(
+        'assets/video/downloaded-file.mp4',
+      );
+
+      await _videoPlayerController.initialize();
+
+      _chewieController = ChewieController(
+        videoPlayerController: _videoPlayerController,
+        autoPlay: true,
+        looping: false,
+        aspectRatio: _videoPlayerController.value.aspectRatio,
+        errorBuilder: (context, errorMessage) {
+          return Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.error, color: Colors.white, size: 48),
+                SizedBox(height: 16),
+                Text(
+                  'Error playing video',
+                  style: TextStyle(color: Colors.white),
+                ),
+                SizedBox(height: 8),
+                Text(
+                  errorMessage,
+                  style: TextStyle(color: Colors.white70, fontSize: 12),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
+          );
+        },
+      );
+
+      setState(() {
+        _isLoading = false;
+      });
+    } catch (e) {
+      setState(() {
+        _isLoading = false;
+        _errorMessage = e.toString();
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _videoPlayerController.dispose();
+    _chewieController?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: Get.size.width * 0.8,
+      height: Get.size.height * 0.7,
+      child: Stack(
+        children: [
+          if (_isLoading)
+            Center(
+              child: CircularProgressIndicator(
+                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+              ),
+            )
+          else if (_errorMessage != null)
+            Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.error_outline, color: Colors.white, size: 64),
+                  SizedBox(height: 16),
+                  Text(
+                    'Failed to load video',
+                    style: TextStyle(color: Colors.white, fontSize: 18),
+                  ),
+                  SizedBox(height: 8),
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 32),
+                    child: Text(
+                      _errorMessage!,
+                      style: TextStyle(color: Colors.white70, fontSize: 12),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else if (_chewieController != null)
+            Chewie(controller: _chewieController!),
+          
+          // Close button
+          Positioned(
+            top: 8,
+            right: 8,
+            child: IconButton(
+              icon: Icon(Icons.close, color: Colors.white, size: 30),
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

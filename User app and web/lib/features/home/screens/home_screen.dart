@@ -207,7 +207,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
       return GetBuilder<HomeController>(builder: (homeController) {
         return Scaffold(
-          appBar: ResponsiveHelper.isDesktop(context) ? const WebMenuBar() : null,
+          appBar: ResponsiveHelper.isDesktop(context) ? null : null,
           endDrawer: const MenuDrawer(),
           endDrawerEnableOpenDragGesture: false,
           backgroundColor: Theme.of(context).colorScheme.surface,
@@ -285,6 +285,15 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                     backgroundColor: Colors.transparent,
+                    title: Center(child: Container(
+                      width: Dimensions.webMaxWidth,
+                      height: 70,
+                      child: Row(children: [
+                        (splashController.module != null && splashController.configModel!.module == null && splashController.moduleList != null && splashController.moduleList!.length != 1) ? InkWell(
+                          onTap: () {
+                            splashController.removeModule();
+                            Get.find<StoreController>().resetStoreData();
+                          },
                           child: Image.asset(Images.moduleIcon, height: 25, width: 25, color: Colors.white),
                         ) : const SizedBox(),
                         SizedBox(width: (splashController.module != null && splashController.configModel!.module == null && splashController.moduleList != null && splashController.moduleList!.length != 1) ? Dimensions.paddingSizeSmall : 0),
@@ -344,7 +353,6 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ]),
                     )),
-                    actions: const [SizedBox()],
                   ),
 
                   /// Search Button

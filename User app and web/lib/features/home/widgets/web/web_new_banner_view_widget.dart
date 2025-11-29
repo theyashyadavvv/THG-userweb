@@ -18,93 +18,175 @@ import 'package:get/get.dart';
 import 'package:shimmer_animation/shimmer_animation.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 
-class WebNewBannerViewWidget extends StatelessWidget {
+class WebNewBannerViewWidget extends StatefulWidget {
   final bool isFeatured;
   const WebNewBannerViewWidget({super.key, required this.isFeatured});
+
+  @override
+  State<WebNewBannerViewWidget> createState() => _WebNewBannerViewWidgetState();
+}
+
+class _WebNewBannerViewWidgetState extends State<WebNewBannerViewWidget> {
+  final CarouselSliderController _carouselController = CarouselSliderController();
+
 
   @override
   Widget build(BuildContext context) {
 
     return GetBuilder<BannerController>(builder: (bannerController) {
-      List<String?>? bannerList = isFeatured ? bannerController.featuredBannerList : bannerController.bannerImageList;
-      List<dynamic>? bannerDataList = isFeatured ? bannerController.featuredBannerDataList : bannerController.bannerDataList;
+      List<String?>? bannerList = widget.isFeatured ? bannerController.featuredBannerList : bannerController.bannerImageList;
+      List<dynamic>? bannerDataList = widget.isFeatured ? bannerController.featuredBannerDataList : bannerController.bannerDataList;
 
         return (bannerList != null && bannerList.isEmpty) ? const SizedBox() : Container(
           width: MediaQuery.of(context).size.width,
-          height: GetPlatform.isDesktop ? 330 : MediaQuery.of(context).size.width * 0.45,
-          padding: const EdgeInsets.only(top: Dimensions.paddingSizeDefault),
+          height: GetPlatform.isDesktop ? 480 : MediaQuery.of(context).size.width * 0.45,
           child: bannerList != null ? Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(
-                child: CarouselSlider.builder(
-                  options: CarouselOptions(
-                    autoPlay: true,
-                    enlargeCenterPage: true,
-                    disableCenter: true,
-                    viewportFraction: 1,
-                    autoPlayInterval: const Duration(seconds: 7),
-                    onPageChanged: (index, reason) {
-                      bannerController.setCurrentIndex(index, true);
-                    },
-                  ),
-                  itemCount: bannerList.isEmpty ? 1 : bannerList.length,
-                  itemBuilder: (context, index, _) {
+                child: Stack(
+                  children: [
+                    CarouselSlider.builder(
+                      carouselController: _carouselController,
+                      options: CarouselOptions(
+                        autoPlay: true,
+                        enlargeCenterPage: true,
+                        disableCenter: true,
+                        viewportFraction: 1,
+                        autoPlayInterval: const Duration(seconds: 7),
+                        onPageChanged: (index, reason) {
+                          bannerController.setCurrentIndex(index, true);
+                        },
+                      ),
+                      itemCount: bannerList.isEmpty ? 1 : bannerList.length,
+                      itemBuilder: (context, index, _) {
 
-                    return InkWell(
-                      onTap: () async {
-                        if(bannerDataList![index] is Item) {
-                          Item? item = bannerDataList[index];
-                          Get.find<ItemController>().navigateToItemPage(item, context);
-                        }else if(bannerDataList[index] is Store) {
-                          Store? store = bannerDataList[index];
-                          if(isFeatured && Get.find<SplashController>().moduleList != null) {
-                            for(ModuleModel module in Get.find<SplashController>().moduleList!) {
-                              if(module.id == store!.moduleId) {
-                                Get.find<SplashController>().setModule(module);
-                                break;
+                        return InkWell(
+                          onTap: () async {
+                            if(bannerDataList![index] is Item) {
+                              Item? item = bannerDataList[index];
+                              Get.find<ItemController>().navigateToItemPage(item, context);
+                            }else if(bannerDataList[index] is Store) {
+                              Store? store = bannerDataList[index];
+                              if(widget.isFeatured && Get.find<SplashController>().moduleList != null) {
+                                for(ModuleModel module in Get.find<SplashController>().moduleList!) {
+                                  if(module.id == store!.moduleId) {
+                                    Get.find<SplashController>().setModule(module);
+                                    break;
+                                  }
+                                }
+                              }
+                              Get.toNamed(
+                                RouteHelper.getStoreRoute(id: store!.id, page: widget.isFeatured ? 'module' : 'banner'),
+                                arguments: StoreScreen(store: store, fromModule: widget.isFeatured),
+                              );
+                            }else if(bannerDataList[index] is BasicCampaignModel) {
+                              BasicCampaignModel campaign = bannerDataList[index];
+                              Get.toNamed(RouteHelper.getBasicCampaignRoute(campaign));
+                            }else {
+                              String url = bannerDataList[index];
+                              if (await canLaunchUrlString(url)) {
+                                await launchUrlString(url, mode: LaunchMode.externalApplication);
+                              }else {
+                                showCustomSnackBar('unable_to_found_url'.tr);
                               }
                             }
-                          }
-                          Get.toNamed(
-                            RouteHelper.getStoreRoute(id: store!.id, page: isFeatured ? 'module' : 'banner'),
-                            arguments: StoreScreen(store: store, fromModule: isFeatured),
-                          );
-                        }else if(bannerDataList[index] is BasicCampaignModel) {
-                          BasicCampaignModel campaign = bannerDataList[index];
-                          Get.toNamed(RouteHelper.getBasicCampaignRoute(campaign));
-                        }else {
-                          String url = bannerDataList[index];
-                          if (await canLaunchUrlString(url)) {
-                            await launchUrlString(url, mode: LaunchMode.externalApplication);
-                          }else {
-                            showCustomSnackBar('unable_to_found_url'.tr);
-                          }
-                        }
+                          },
+                          child: TextHover(
+                            builder: (hovered) {
+                              return Container(
+                                decoration: BoxDecoration(
+                                  color: Theme.of(context).cardColor,
+                                  borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                                  boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 5, spreadRadius: 1)],
+                                ),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                                  child: GetBuilder<SplashController>(builder: (splashController) {
+                                    return CustomImage(
+                                      isHovered: hovered,
+                                      image: '${bannerList[index]}',
+                                      fit: BoxFit.cover,
+                                    );
+                                  }),
+                                ),
+                              );
+                            }
+                          ),
+                        );
                       },
-                      child: TextHover(
-                        builder: (hovered) {
-                          return Container(
+                    ),
+                    
+                    // Left Arrow (Previous)
+                    Positioned(
+                      left: 10,
+                      top: 0,
+                      bottom: 0,
+                      child: Center(
+                        child: InkWell(
+                          onTap: () => _carouselController.previousPage(
+                            duration: const Duration(milliseconds: 300),
+                            curve: Curves.easeInOut,
+                          ),
+                          child: Container(
+                            width: 45,
+                            height: 90,
                             decoration: BoxDecoration(
-                              color: Theme.of(context).cardColor,
-                              borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                              boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 5, spreadRadius: 1)],
+                              color: Colors.white.withValues(alpha: 0.9),
+                              borderRadius: BorderRadius.circular(4),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.2),
+                                  blurRadius: 4,
+                                  spreadRadius: 1,
+                                ),
+                              ],
                             ),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                              child: GetBuilder<SplashController>(builder: (splashController) {
-                                return CustomImage(
-                                  isHovered: hovered,
-                                  image: '${bannerList[index]}',
-                                  fit: BoxFit.cover,
-                                );
-                              }),
+                            child: Icon(
+                              Icons.chevron_left,
+                              color: Colors.black87,
+                              size: 40,
                             ),
-                          );
-                        }
+                          ),
+                        ),
                       ),
-                    );
-                  },
+                    ),
+                    
+                    // Right Arrow (Next)
+                    Positioned(
+                      right: 10,
+                      top: 0,
+                      bottom: 0,
+                      child: Center(
+                        child: InkWell(
+                          onTap: () => _carouselController.nextPage(
+                            duration: const Duration(milliseconds: 300),
+                            curve: Curves.easeInOut,
+                          ),
+                          child: Container(
+                            width: 45,
+                            height: 90,
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.9),
+                              borderRadius: BorderRadius.circular(4),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.2),
+                                  blurRadius: 4,
+                                  spreadRadius: 1,
+                                ),
+                              ],
+                            ),
+                            child: Icon(
+                              Icons.chevron_right,
+                              color: Colors.black87,
+                              size: 40,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
 
