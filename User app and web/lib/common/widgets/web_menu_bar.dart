@@ -19,6 +19,14 @@ import 'package:sixam_mart/util/styles.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:sixam_mart/common/widgets/custom_dropdown.dart';
+import 'package:sixam_mart/common/widgets/web_hover_menu.dart';
+import 'package:sixam_mart/features/category/controllers/category_controller.dart';
+import 'package:sixam_mart/features/store/controllers/store_controller.dart';
+import 'package:sixam_mart/features/category/domain/models/category_model.dart';
+import 'package:sixam_mart/features/store/domain/models/store_model.dart';
+import 'package:sixam_mart/features/store/screens/store_screen.dart';
+
+
 
 class WebMenuBar extends StatelessWidget implements PreferredSizeWidget {
   const WebMenuBar({super.key});
@@ -244,31 +252,48 @@ class WebMenuBar extends StatelessWidget implements PreferredSizeWidget {
                 }),
                 const SizedBox(width: 20),
 
-                MenuButton(title: 'categories'.tr, onTap: () {
-                  if(AddressHelper.getUserAddressFromSharedPref() != null) {
-                    Get.toNamed(RouteHelper.getCategoryRoute());
-                  } else {
-                    showCustomSnackBar('please_select_address_first'.tr,);
-                  }
-                }),
+                WebHoverMenu(
+                  title: 'categories'.tr,
+                  onTap: () {
+                    if(AddressHelper.getUserAddressFromSharedPref() != null) {
+                      Get.toNamed(RouteHelper.getCategoryRoute());
+                    } else {
+                      showCustomSnackBar('please_select_address_first'.tr,);
+                    }
+                  },
+                  children: Get.find<CategoryController>().categoryList?.take(10).map((CategoryModel category) {
+                    return InkWell(
+                      onTap: () => Get.toNamed(RouteHelper.getCategoryItemRoute(
+                        category.id, category.name!,
+                      )),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeExtraSmall),
+                        child: Text(category.name!, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall)),
+                      ),
+                    );
+                  }).toList() ?? [],
+                ),
                 const SizedBox(width: 20),
 
-                MenuButton(title: 'favourite'.tr, onTap: () {
-                  if(AddressHelper.getUserAddressFromSharedPref() != null) {
-                    Get.toNamed(RouteHelper.getFavouriteScreen());
-                  } else {
-                    showCustomSnackBar('please_select_address_first'.tr,);
-                  }
-                }),
-                const SizedBox(width: 20),
-
-                MenuButton(title: 'stores'.tr, onTap: () {
-                  if(AddressHelper.getUserAddressFromSharedPref() != null) {
-                    Get.toNamed(RouteHelper.getAllStoreRoute('popular'));
-                  } else {
-                    showCustomSnackBar('please_select_address_first'.tr,);
-                  }
-                }),
+                WebHoverMenu(
+                  title: 'stores'.tr,
+                  onTap: () {
+                    if(AddressHelper.getUserAddressFromSharedPref() != null) {
+                      Get.toNamed(RouteHelper.getAllStoreRoute('popular'));
+                    } else {
+                      showCustomSnackBar('please_select_address_first'.tr,);
+                    }
+                  },
+                  children: Get.find<StoreController>().popularStoreList?.take(10).map((Store store) {
+                    return InkWell(
+                      onTap: () => Get.toNamed(RouteHelper.getStoreRoute(id: store.id, page: 'store'), arguments: StoreScreen(store: store, fromModule: false)),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeExtraSmall),
+                        child: Text(store.name!, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall)),
+                      ),
+                    );
+                  }).toList() ?? [],
+                ),
                 const SizedBox(width: 20),
               ]
             ),

@@ -87,7 +87,7 @@ class ReviewItemCard extends StatelessWidget {
                         style: robotoRegular.copyWith(color: Theme.of(context).disabledColor, fontSize: Dimensions.fontSizeSmall),
                       ),
 
-                      Text(item!.name!, maxLines: 1, overflow: TextOverflow.ellipsis, style: robotoBold),
+                      Text(item!.name!, maxLines: 2, overflow: TextOverflow.ellipsis, style: robotoBold),
 
                       item!.ratingCount! > 0 ? Row(mainAxisAlignment: isFeatured ? MainAxisAlignment.start : MainAxisAlignment.center, children: [
                         Icon(Icons.star, size: 14, color: Theme.of(context).primaryColor),
@@ -190,7 +190,7 @@ class ReviewItemCard extends StatelessWidget {
                                 style: robotoRegular.copyWith(color: Theme.of(context).disabledColor, fontSize: Dimensions.fontSizeSmall),
                               ),
 
-                              Text(item?.name ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: robotoBold),
+                              Text(item?.name ?? '', maxLines: 2, overflow: TextOverflow.ellipsis, style: robotoBold),
 
                               item!.ratingCount! > 0 ? Row(mainAxisAlignment: isFeatured ? MainAxisAlignment.start : MainAxisAlignment.center, children: [
                                 Icon(Icons.star, size: 14, color: Theme.of(context).primaryColor),
@@ -224,7 +224,7 @@ class ReviewItemCard extends StatelessWidget {
                             ) : Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                               const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
-                              Text(item!.name!, style: robotoBold, maxLines: 1, overflow: TextOverflow.ellipsis),
+                              Text(item!.name!, style: robotoBold, maxLines: 2, overflow: TextOverflow.ellipsis),
 
                               item!.ratingCount! > 0 ? Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                                 Icon(Icons.star, size: 15, color: Theme.of(context).primaryColor),

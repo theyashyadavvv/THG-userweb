@@ -1,6 +1,7 @@
 import 'package:sixam_mart/features/banner/controllers/banner_controller.dart';
 import 'package:sixam_mart/features/home/widgets/all_store_filter_widget.dart';
 import 'package:sixam_mart/features/home/widgets/web/web_brands_view_widget.dart';
+import 'package:sixam_mart/features/home/widgets/web/web_promo_video_view.dart';
 import 'package:sixam_mart/features/home/widgets/web/web_highlight_widget.dart';
 import 'package:sixam_mart/features/home/widgets/web/web_top_offers_near_me.dart';
 import 'package:sixam_mart/features/item/controllers/campaign_controller.dart';
@@ -109,7 +110,7 @@ class _WebNewHomeScreenState extends State<WebNewHomeScreen> {
                     const SizedBox(width: Dimensions.paddingSizeDefault),
                     
                     Expanded(
-                      flex: 3,
+                      flex: 2,
                       child: GetBuilder<BannerController>(builder: (bannerController) {
                         return bannerController.bannerImageList == null ?  const WebNewBannerViewWidget(isFeatured: false)
                             : bannerController.bannerImageList!.isEmpty ? const SizedBox() : const WebNewBannerViewWidget(isFeatured: false);
@@ -123,7 +124,7 @@ class _WebNewHomeScreenState extends State<WebNewHomeScreen> {
                         bool isFlashSaleActive = (flashController.flashSaleModel?.activeProducts != null && flashController.flashSaleModel!.activeProducts!.isNotEmpty);
                         return Expanded(
                           flex: 1,
-                          child: isFlashSaleActive ? const WebFlashSaleViewWidget() : const WebRecommendedStoreView(),
+                          child: isFlashSaleActive ? const WebFlashSaleViewWidget() : const WebPromoVideoView(),
                         );
                       });
                     }),

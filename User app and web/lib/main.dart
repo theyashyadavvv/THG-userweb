@@ -171,7 +171,7 @@ class _MyAppState extends State<MyApp> {
                     widget!,
 
                     // Video splash overlay: plays the provided MOV asset for 3s with audio (if allowed)
-                    const VideoSplashOverlay(),
+                    // const VideoSplashOverlay(),
 
                     GetBuilder<SplashController>(builder: (splashController){
                       if(!splashController.savedCookiesData && !splashController.getAcceptCookiesStatus(splashController.configModel != null ? splashController.configModel!.cookiesText! : '')){

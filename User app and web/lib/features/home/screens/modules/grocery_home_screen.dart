@@ -36,7 +36,7 @@ class GroceryHomeScreen extends StatelessWidget {
       if(isLoggedIn) const VisitAgainView(),
       
       // Recommended Stores
-      const RecommendedStoreView(),
+      // const RecommendedStoreView(),
       
       // Special Offers
       const SpecialOfferView(isFood: false, isShop: false),
